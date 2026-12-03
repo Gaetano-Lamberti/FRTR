@@ -1,0 +1,23 @@
+{
+  "title": "From Reactions to Reactors - companion code",
+  "upload_type": "software",
+  "description": "Python, MATLAB and Excel files accompanying the textbook <i>From Reactions to Reactors. Extent, Rate and Design: Basics of Chemical Reaction Engineering</i> by G. Lamberti: the figures, worked examples and end-of-chapter problems of the book, on reacting systems, extent and rate of reaction, rate laws, kinetic data analysis, ideal reactors for single and multiple reactions, thermal effects and design case studies.",
+  "creators": [
+    {
+      "name": "Lamberti, Gaetano",
+      "affiliation": "University of Salerno, Department of Industrial Engineering",
+      "orcid": "0000-0003-1689-6887"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "chemical reaction engineering",
+    "chemical kinetics",
+    "chemical reactors",
+    "chemical engineering",
+    "Python",
+    "MATLAB",
+    "Excel"
+  ]
+}

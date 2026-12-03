@@ -1,0 +1,16 @@
+# figures and outputs produced by running the scripts
+*.png
+Scripts/results/
+Scripts/run_report.md
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.asv
+.DS_Store
+Thumbs.db
+desktop.ini
+# Excel lock files
+~$*
+# data files written by the scripts at run time
+*.npy
+*.npz

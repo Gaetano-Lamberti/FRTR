@@ -1,0 +1,5 @@
+numpy
+scipy
+matplotlib
+# only to rebuild the Excel workbooks (Scripts/excel_build)
+openpyxl
