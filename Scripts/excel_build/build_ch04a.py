@@ -11,17 +11,19 @@ tp = [0, 5, 10, 15, 20, 30, 40, 60]; pp = [8.00, 9.59, 11.03, 12.32, 13.49, 15.4
 
 # ---------------- Example 4.1
 b = Book(CH, 'ex_4_1', 'Example 4.1 - Unmeasured concentrations from the reaction invariants',
-         'A + B -> C (1), 2 C -> B + D (2); CA and CC measured, CB used as a check', [('Solution', 'ξ/V from the measured A and C: (CA − CA0, CC − CC0) = ν_m ξ/V')])
-s = b.sheet('Solution', 'Example 4.1 - ξ/V and the unmeasured species', 'ν_m = rows of A and C of the stoichiometric matrix; ξ/V = ν_m⁻¹ (Cm − Cm0).')
+         'A + B -> C (1), 2 C -> B + D (2); CA and CC measured, CB used as a check',
+         [('Solution', 'Invariants from the balances: CA + CC + 2 CD and CB + CC + CD are constant (a^T ν = 0)')])
+s = b.sheet('Solution', 'Example 4.1 - reaction invariants and the unmeasured species',
+            'dCA/dt + dCC/dt + 2 dCD/dt = 0 and dCB/dt + dCC/dt + dCD/dt = 0: the rates cancel, whatever the rate laws.')
 pn = matrix(s, [[-1, 0], [-1, 1], [1, -2], [0, 1]], ['A', 'B', 'C', 'D'], ['R1', 'R2'], 'Stoichiometric matrix ν')
 s.rows([('det ν_m (rows A, C)', det_formula(pn, [0, 2], [0, 1]), '-', 'non-zero: A and C are enough', 'detm', 'res'),
-        ('CA0', 1, 'mol/L', '', 'CA0', 'in'), ('CB0', 1, 'mol/L', '', 'CB0', 'in'), ('CC0', 0, 'mol/L', '', 'CC0', 'in'), ('CD0', 0, 'mol/L', '', 'CD0', 'in')])
-# inverse of nu_m = [[a, b], [c, d]] -> [[d, -b], [-c, a]]/det
-a_, b_, c_, d_ = pn[0, 0], pn[0, 1], pn[2, 0], pn[2, 1]
+        ('CA0', 1, 'mol/L', '', 'CA0', 'in'), ('CB0', 1, 'mol/L', '', 'CB0', 'in'), ('CC0', 0, 'mol/L', '', 'CC0', 'in'), ('CD0', 0, 'mol/L', '', 'CD0', 'in'),
+        ('invariant CA + CC + 2 CD', '=CA0+CC0+2*CD0', 'mol/L', 'a = [1 0 1 2]', 'invACD', 'res'),
+        ('invariant CB + CC + CD', '=CB0+CC0+CD0', 'mol/L', 'a = [0 1 1 1]', 'invBCD', 'res')])
 r0, r1 = data_table(s, ['t (min)', 'CA meas.', 'CB meas.', 'CC meas.', 'ξ1/V', 'ξ2/V', 'CB calc.', 'CD calc.', 'CB calc. − meas.'], [t10, CA10, CB10, CC10], extra=[
-    lambda i, r, *_: '=({d}*(B{r}-CA0)-{b}*(D{r}-CC0))/detm'.format(d=d_, b=b_, r=r),
-    lambda i, r, *_: '=(-{c}*(B{r}-CA0)+{a}*(D{r}-CC0))/detm'.format(c=c_, a=a_, r=r),
-    lambda i, r, *_: '=CB0+{0}*E{2}+{1}*F{2}'.format(pn[1, 0], pn[1, 1], r), lambda i, r, *_: '=CD0+{0}*E{2}+{1}*F{2}'.format(pn[3, 0], pn[3, 1], r),
+    lambda i, r, *_: '=CA0-B%d' % r,                       # A only in R1
+    lambda i, r, *_: '=H%d-CD0' % r,                       # D only in R2
+    lambda i, r, *_: '=invBCD-D%d-H%d' % (r, r), lambda i, r, *_: '=(invACD-B%d-D%d)/2' % (r, r),
     lambda i, r, *_: '=G%d-C%d' % (r, r)])
 s.rows([('max |CB calc. − CB meas.|', '=MAX(MAX(I%d:I%d),-MIN(I%d:I%d))' % (r0, r1, r0, r1), 'mol/L', 'the measurements are consistent', 'maxdev', 'res')], fmt='0.000')
 b.check('maxdev', 0.008, 0.1); b.check("'Solution'!H%d" % r1, 0.407, 2e-3); b.check("'Solution'!E%d" % r1, 0.935); b.save()
