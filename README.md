@@ -19,7 +19,7 @@ All the material is in `Scripts/`, one subfolder per chapter:
 | `Scripts/ch03` | 3 – Rate Laws | 8 examples, 10 problems |
 | `Scripts/ch04` | 4 – Kinetic Data Analysis | 23 examples (Python and MATLAB), 12 problems |
 | `Scripts/ch05` | 5 – Single Reactions | 7 examples (Python and MATLAB), 10 problems |
-| `Scripts/ch06` | 6 – Multiple Reactions | 4 examples (Python and MATLAB), 10 problems |
+| `Scripts/ch06` | 6 – Multiple Reactions | 4 examples (Python and MATLAB), 11 problems |
 | `Scripts/ch07` | 7 – Thermal Effects | 6 examples (Python and MATLAB), 10 problems |
 | `Scripts/ch08` | 8 – Design Case Studies | case studies 8.1–8.7, step-by-step listings of case 8.1 (Python and MATLAB) |
 | `Scripts/chA3` | Appendix A3 – Numerical Methods | Examples A3.1–A3.5: Newton–Raphson, finite differences, explicit Euler, rectangles and trapezoids, linear regression |

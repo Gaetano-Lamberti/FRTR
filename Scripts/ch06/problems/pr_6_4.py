@@ -1,6 +1,6 @@
 """Problem 6.4.
 
-Derive Eqs. (6.15) for the reactions in series in a CSTR.
+Derive Eqs. (6.18) for the reactions in series in a CSTR.
 
 From Reactions to Reactors, Chapter 6; the solution is in Appendix A4.
 """

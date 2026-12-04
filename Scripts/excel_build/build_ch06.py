@@ -10,7 +10,7 @@ CH = 'ch06'
 def parallel(fname, title, sub, k1, k2, n2, X, v0=10.0, C0=1.0, dil=None, checks=None):
     """A -> R (r1 = k1 CA), A -> S (r2 = k2 CA^n2): selectivity in CSTR and PFR (trapezoidal rule on CA)"""
     b = Book(CH, fname, title, sub, [('Solution', 'CSTR: Φ = φ(CA,out); PFR: Φ = mean of φ between CA,out and CA0 (trapezoidal rule, 200 intervals)')])
-    s = b.sheet('Solution', title, 'φ = r1/(r1 + r2), Eq. (6.13); YR = Φ XA.')
+    s = b.sheet('Solution', title, 'φ = r1/(r1 + r2), Eq. (6.16); YR = Φ XA.')
     s.rows([('k1', k1, '', 'A -> R', 'k1', 'in'), ('k2', k2, '', 'A -> S', 'k2', 'in'), ('order of reaction 2', n2, '-', '', 'n2', 'in'),
             ('CA0', C0, 'mol/L', '', 'CA0', 'in'), ('XA', X, '-', '', 'X_', 'in'), ('V̇0', v0, 'L/min', '', 'v0', 'in'), ('CA out', '=CA0*(1-X_)', 'mol/L', '', 'Cf', 'calc'),
             ('Φ CSTR', '=k1*Cf/(k1*Cf+k2*Cf^n2)', '-', '', 'PhiC', 'res'), ('YR CSTR', '=PhiC*X_', '-', '', 'YC', 'res'),
@@ -76,7 +76,7 @@ for fname, title in (('ex_6_2', 'Example 6.2 - Semibatch addition of B to improv
 # ---------------- Example 6.3, Problem 6.5: series reactions
 for fname, title, kk in (('ex_6_3', 'Example 6.3 - Reactions in series A -> R -> S', ((0.20, 0.10),)),
                          ('pr_6_5', 'Problem 6.5 - Series reactions, two pairs of constants', ((0.30, 0.050), (0.2, 0.2)))):
-    b = Book(CH, fname, title, 'First order: optimal space time and maximum CR in a PFR, Eq. (6.14), and in a CSTR, Eq. (6.15)')
+    b = Book(CH, fname, title, 'First order: optimal space time and maximum CR in a PFR, Eq. (6.17), and in a CSTR, Eq. (6.18)')
     s = b.sheet('Solution', title, 'For k1 = k2 the PFR formulas become τ = 1/k1, CR,max = CA0/e.')
     for j, (a1, a2) in enumerate(kk):
         tg = 'c%d' % (j + 1)
@@ -159,4 +159,35 @@ pos = s.rows([('k1', 0.2, '1/min', '', 'k1', 'in'), ('k2', 0.1, '1/min', '', 'k2
               ('CR,max PFR', '=(k1_/k2_)^(k2_/(k2_-k1_))', '-', '', None, 'calc')], fmt='0.0000')
 b.solver_model(s.ws, s.ref(pos['CR2']), s.ref(pos['tau']), typ=1)
 b.check('CR2_', 0.40535371); b.check('tau', 7.0241439, 1e-4); b.save()
+
+# ---------------- Problem 6.11: benzene pyrolysis in a PFR, partial conversions (RK4)
+b = Book(CH, 'pr_6_11', 'Problem 6.11 - Pyrolysis of benzene in a PFR with partial conversions',
+         '2 B <=> D + H (1), B + D <=> T + H (2); 1034 °R, 1 atm, 10 000 lbmol/h of benzene',
+         [('PFR', 'RK4 in V with dV = 10 ft3: nB0 dXB1/dV = (-rB)1, nB0 dXB2/dV = (-rB)2, Eq. (6.6); eps = 0, total flow = nB0')])
+s = b.sheet('PFR', 'Problem 6.11 - Partial conversions along the PFR', 'pB = P(1 - XB1 - XB2), pD = P(XB1/2 - XB2), pT = P XB2, pH = P(XB1/2 + XB2).')
+pos = s.rows([('T', 1034, '°R', '', 'Tr', 'in'), ('P', 1, 'atm', '', 'Pt', 'in'), ('nB0', 10000, 'lbmol/h', '', 'Fbz', 'in'),
+              ('K1', 0.312, '-', '', 'Kone', 'in'), ('K2', 0.480, '-', '', 'Ktwo', 'in'),
+              ('f1', '=14.96E6*EXP(-15200/Tr)', 'lbmol/(h ft3 atm2)', 'f10 exp(-15200/T), T in °R', 'fone', 'calc'),
+              ('f2', '=8.67E6*EXP(-15200/Tr)', 'lbmol/(h ft3 atm2)', '', 'ftwo', 'calc'), ('dV', 10, 'ft3', 'RK4 step', 'dVb', 'in')], fmt='0.000')
+def rhs(t, y):
+    x1, x2 = y
+    return ['(fone*Pt^2*((1-%s-%s)^2-(%s/2-%s)*(%s/2+%s)/Kone)/Fbz)' % (x1, x2, x1, x2, x1, x2),
+            '(ftwo*Pt^2*((%s/2-%s)*(1-%s-%s)-%s*(%s/2+%s)/Ktwo)/Fbz)' % (x1, x2, x1, x2, x2, x1, x2)]
+res0 = s.r; s.r += 12
+r0, r1, L = rk4cols(s, ['V (ft3)', 'XB1', 'XB2', 'XB', 'yB', 'yD', 'yT', 'yH'], [0, 0], rhs, 'dVb', 1000,
+                    extra=[lambda r, t, y: '=%s+%s' % (y[0], y[1]), lambda r, t, y: '=1-%s-%s' % (y[0], y[1]),
+                           lambda r, t, y: '=%s/2-%s' % (y[0], y[1]), lambda r, t, y: '=%s' % y[1], lambda r, t, y: '=%s/2+%s' % (y[0], y[1])])
+keep = s.r; s.r = res0
+rng = lambda c: '%s%d:%s%d' % (c, r0, c, r1)
+s.section('Results')
+s.rows([('XB1 at 1000 ft3', '=B%d' % (r0 + 100), '-', '', 'XoneA', 'res'), ('XB2 at 1000 ft3', '=C%d' % (r0 + 100), '-', '', 'XtwoA', 'res'),
+        ('XB1 at 10 000 ft3', '=B%d' % r1, '-', 'practically at equilibrium', 'XoneB', 'res'), ('XB2 at 10 000 ft3', '=C%d' % r1, '-', '', 'XtwoB', 'res'),
+        ('V for XB = 0.5', '=INDEX(%s,MATCH(0.5,%s,1))' % (rng('A'), rng('D')), 'ft3', 'within one step', 'Vhalf', 'res'),
+        ('yD maximum', '=MAX(%s)' % rng('F'), '-', '', 'yDmax', 'res'),
+        ('V at the maximum of yD', '=INDEX(%s,MATCH(yDmax,%s,0))' % (rng('A'), rng('F')), 'ft3', '', 'VDmax', 'res')], head=False, fmt='0.000')
+s.r = keep
+s.chart(1, [2, 3, 6], r0, r1, 'K4', 'Partial conversions and diphenyl along the PFR', 'V (ft3)', 'XB1, XB2, yD', names=['XB1', 'XB2', 'yD'])
+b.check('XoneA', 0.35360, 2e-4); b.check('XtwoA', 0.02404, 2e-3); b.check('XoneB', 0.49611, 2e-4); b.check('XtwoB', 0.09069, 2e-3)
+b.check('Vhalf', 1910, 0.01); b.check('yDmax', 0.17877, 1e-3); b.check('VDmax', 2290, 0.01)
+b.save()
 print('chapter 6 done')

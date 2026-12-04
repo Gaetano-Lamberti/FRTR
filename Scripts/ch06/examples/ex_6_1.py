@@ -7,12 +7,12 @@ k1, k2 = 0.50, 0.50               # 1/min, L/(mol min)
 v0, CA0, X = 10.0, 1.0, 0.90      # L/min, mol/L
 r1 = lambda C: k1*C               # A -> R (desired)
 r2 = lambda C: k2*C**2            # A -> S
-phi = lambda C: r1(C)/(r1(C) + r2(C))     # Eq. (6.13)
+phi = lambda C: r1(C)/(r1(C) + r2(C))     # Eq. (6.16)
 Cf = CA0*(1 - X)
-# CSTR: everything at the outlet, Eq. (6.10)
+# CSTR: everything at the outlet, Eq. (6.13)
 PhiC = phi(Cf)
 tauC = (CA0 - Cf)/(r1(Cf) + r2(Cf))
-# PFR: average of phi along the reactor, Eq. (6.9)
+# PFR: average of phi along the reactor, Eq. (6.12)
 PhiP = quad(phi, Cf, CA0)[0]/(CA0 - Cf)
 tauP = quad(lambda C: 1/(r1(C) + r2(C)), Cf, CA0)[0]
 for lab, Phi, tau in [('CSTR', PhiC, tauC), ('PFR ', PhiP, tauP)]:

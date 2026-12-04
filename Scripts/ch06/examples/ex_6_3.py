@@ -3,12 +3,12 @@ From Reactions to Reactors, Chapter 6. Python version of the listing (a MATLAB t
 """
 import numpy as np
 k1, k2 = 0.20, 0.10               # 1/min
-# PFR (or batch), Eq. (6.14)
+# PFR (or batch), Eq. (6.17)
 t = np.log(k2/k1)/(k2 - k1)
 CR = (k1/k2)**(k2/(k2 - k1))
 print('PFR:  tau = %.2f min, CR/CA0 = %.3f, XA = %.2f'
       % (t, CR, 1 - np.exp(-k1*t)))
-# CSTR, Eq. (6.15)
+# CSTR, Eq. (6.18)
 t = 1/np.sqrt(k1*k2)
 CR = 1/(np.sqrt(k2/k1) + 1)**2
 print('CSTR: tau = %.2f min, CR/CA0 = %.3f, XA = %.3f'
