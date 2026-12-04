@@ -1,4 +1,4 @@
-"""Example 6.2 - Selectivity in a semibatch reactor.
+"""Example 6.2 - Product distribution in a semibatch reactor.
 From Reactions to Reactors, Chapter 6. Python version of the listing (a MATLAB twin is in ex_6_2.m).
 """
 # A + B -> R, r1 = k1 CA CB;  2B -> S, r2 = k2 CB^2

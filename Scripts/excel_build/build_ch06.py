@@ -10,22 +10,23 @@ CH = 'ch06'
 def parallel(fname, title, sub, k1, k2, n2, X, v0=10.0, C0=1.0, dil=None, checks=None):
     """A -> R (r1 = k1 CA), A -> S (r2 = k2 CA^n2): selectivity in CSTR and PFR (trapezoidal rule on CA)"""
     b = Book(CH, fname, title, sub, [('Solution', 'CSTR: Φ = φ(CA,out); PFR: Φ = mean of φ between CA,out and CA0 (trapezoidal rule, 200 intervals)')])
-    s = b.sheet('Solution', title, 'φ = r1/(r1 + r2), Eq. (6.9); YR = Φ XA.')
+    s = b.sheet('Solution', title, 'φ = r1/(r1 + r2), Eq. (6.13); YR = Φ XA.')
     s.rows([('k1', k1, '', 'A -> R', 'k1', 'in'), ('k2', k2, '', 'A -> S', 'k2', 'in'), ('order of reaction 2', n2, '-', '', 'n2', 'in'),
             ('CA0', C0, 'mol/L', '', 'CA0', 'in'), ('XA', X, '-', '', 'X_', 'in'), ('V̇0', v0, 'L/min', '', 'v0', 'in'), ('CA out', '=CA0*(1-X_)', 'mol/L', '', 'Cf', 'calc'),
             ('Φ CSTR', '=k1*Cf/(k1*Cf+k2*Cf^n2)', '-', '', 'PhiC', 'res'), ('YR CSTR', '=PhiC*X_', '-', '', 'YC', 'res'),
             ('τ CSTR', '=(CA0-Cf)/(k1*Cf+k2*Cf^n2)', 'min', '', 'tC', 'res'), ('V CSTR', '=v0*tC', 'L', '', 'VC', 'calc', '0'),
-            ('Φ PFR', 0, '-', '', 'PhiP', 'res'), ('YR PFR', '=PhiP*X_', '-', '', 'YP', 'res'), ('τ PFR', 0, 'min', '', 'tP', 'res'), ('V PFR', '=v0*tP', 'L', '', 'VP', 'calc', '0')], fmt='0.0000')
-    pos = {k: r for k, r in zip(['PhiP', 'tP'], [s.r - 4, s.r - 2])}
+            ('Φ PFR', 0, '-', '', 'PhiP', 'res'), ('YR PFR', '=PhiP*X_', '-', '', 'YP', 'res'), ('τ PFR', 0, 'min', '', 'tP', 'res'), ('V PFR', '=v0*tP', 'L', '', 'VP', 'calc', '0'),
+            ('SR CSTR', '=PhiC/(1-PhiC)', '-', 'overall selectivity, mol R per mol S', 'SelC', 'res'), ('SR PFR', '=PhiP/(1-PhiP)', '-', 'overall selectivity, mol R per mol S', 'SelP', 'res')], fmt='0.0000')
+    pos = {k: r for k, r in zip(['PhiP', 'tP'], [s.r - 6, s.r - 4])}
     N = 200
     r0, r1 = s.table(['CA', 'φ', '1/(r1 + r2)', '∫φ dCA', 'τ = ∫dCA/(r1 + r2)'], N + 1, [
         lambda i, r: '=Cf+(CA0-Cf)*%d/%d' % (i, N), lambda i, r: '=k1*A%d/(k1*A%d+k2*A%d^n2)' % (r, r, r), lambda i, r: '=1/(k1*A%d+k2*A%d^n2)' % (r, r),
         lambda i, r: 0 if i == 0 else '=D%d+(A%d-A%d)*(B%d+B%d)/2' % (r - 1, r, r - 1, r, r - 1),
         lambda i, r: 0 if i == 0 else '=E%d+(A%d-A%d)*(C%d+C%d)/2' % (r - 1, r, r - 1, r, r - 1)], fmt='0.00000')
     s.ws.cell(pos['PhiP'], 2).value = '=D%d/(CA0-Cf)' % r1; s.ws.cell(pos['tP'], 2).value = '=E%d' % r1
-    s.chart(1, [2], r0, r1, 'G4', 'Instantaneous selectivity', 'CA (mol/L)', 'φ', w=12, h=7)
+    s.chart(1, [2], r0, r1, 'G4', 'Instantaneous fractional yield', 'CA (mol/L)', 'φ', w=12, h=7)
     phi = lambda C: k1 * C / (k1 * C + k2 * C**n2); Cf = C0 * (1 - X)
-    b.check('PhiP', quad(phi, Cf, C0)[0] / (C0 - Cf), 2e-4); b.check('tP', quad(lambda C: 1 / (k1 * C + k2 * C**n2), Cf, C0)[0], 2e-4); b.check('PhiC', phi(Cf))
+    b.check('PhiP', quad(phi, Cf, C0)[0] / (C0 - Cf), 2e-4); b.check('tP', quad(lambda C: 1 / (k1 * C + k2 * C**n2), Cf, C0)[0], 2e-4); b.check('PhiC', phi(Cf)); b.check('SelC', phi(Cf) / (1 - phi(Cf))); _P = quad(phi, Cf, C0)[0] / (C0 - Cf); b.check('SelP', _P / (1 - _P), 3e-4)
     return b, s
 
 
@@ -75,7 +76,7 @@ for fname, title in (('ex_6_2', 'Example 6.2 - Semibatch addition of B to improv
 # ---------------- Example 6.3, Problem 6.5: series reactions
 for fname, title, kk in (('ex_6_3', 'Example 6.3 - Reactions in series A -> R -> S', ((0.20, 0.10),)),
                          ('pr_6_5', 'Problem 6.5 - Series reactions, two pairs of constants', ((0.30, 0.050), (0.2, 0.2)))):
-    b = Book(CH, fname, title, 'First order: optimal space time and maximum CR in a PFR, Eq. (6.10), and in a CSTR, Eq. (6.11)')
+    b = Book(CH, fname, title, 'First order: optimal space time and maximum CR in a PFR, Eq. (6.14), and in a CSTR, Eq. (6.15)')
     s = b.sheet('Solution', title, 'For k1 = k2 the PFR formulas become τ = 1/k1, CR,max = CA0/e.')
     for j, (a1, a2) in enumerate(kk):
         tg = 'c%d' % (j + 1)
@@ -138,12 +139,12 @@ sp('ex_6_4', 'Example 6.4 - Series-parallel reactions in PFR and CSTR', 0.483, 0
 sp('pr_6_7', 'Problem 6.7 - Example 6.4 at 330 K', 0.952, 2.90, 330).save()
 
 # ---------------- Problem 6.1
-b = Book(CH, 'pr_6_1', 'Problem 6.1 - Conversion, yield and selectivity from the outlet flows', 'A -> R (1), 2 A -> S (2); F_A0 = 10, F_A = 2, F_R = 6, F_S = 1 mol/s')
+b = Book(CH, 'pr_6_1', 'Problem 6.1 - Conversion, yields and selectivity from the outlet flows', 'A -> R (1), 2 A -> S (2); F_A0 = 10, F_A = 2, F_R = 6, F_S = 1 mol/s')
 s = b.sheet('Solution', 'Problem 6.1', 'ξ1 = F_R, ξ2 = F_S; check: F_A0 − F_A = ξ1 + 2 ξ2.')
 s.rows([('F_A0', 10, 'mol/s', '', 'FA0', 'in'), ('F_A', 2, 'mol/s', '', 'FA', 'in'), ('F_R', 6, 'mol/s', '', 'FR', 'in'), ('F_S', 1, 'mol/s', '', 'FS', 'in'),
         ('XA', '=(FA0-FA)/FA0', '-', '', 'XA', 'res'), ('ξ1', '=FR', 'mol/s', '', None, 'calc'), ('ξ2', '=FS', 'mol/s', '', None, 'calc'),
-        ('check ξ1 + 2 ξ2', '=FR+2*FS', 'mol/s', '= F_A0 − F_A', None, 'calc'), ('YR', '=FR/FA0', '-', '', 'YR', 'res'), ('ΦR', '=FR/(FA0-FA)', '-', '', 'PhiR', 'res')], fmt='0.000')
-b.check('XA', 0.8); b.check('PhiR', 0.75); b.save()
+        ('check ξ1 + 2 ξ2', '=FR+2*FS', 'mol/s', '= F_A0 − F_A', None, 'calc'), ('YR', '=FR/FA0', '-', '', 'YR', 'res'), ('ΦR', '=FR/(FA0-FA)', '-', 'overall fractional yield', 'PhiR', 'res'), ('SR', '=FR/FS', '-', 'overall selectivity, mol R per mol S', 'SelR', 'res')], fmt='0.000')
+b.check('XA', 0.8); b.check('PhiR', 0.75); b.check('SelR', 6.0); b.save()
 
 # ---------------- Problem 6.6
 b = Book(CH, 'pr_6_6', 'Problem 6.6 - Two equal CSTRs for reactions in series', 'k1 = 0.2, k2 = 0.1 1/min (Example 6.3): total space time that maximizes CR',

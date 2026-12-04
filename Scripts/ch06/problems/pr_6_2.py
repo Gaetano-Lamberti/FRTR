@@ -1,8 +1,7 @@
 """Problem 6.2.
 
 The reactions A → R, r1=k1CA, and A → S, r2=k2CA1/2, with k1 = 0.40 min−1 and k2 = 0.20 mol1/2 L−1/2
-min−1, take place in the liquid phase with CA0 = 1.0 mol L−1. Which reactor gives the higher
-selectivity? Compute the yield of R at 80% conversion in a CSTR and in a PFR.
+min−1, take place in the liquid phase with CA0 = 1.0 mol L−1. Which reactor gives the higher fractional yield of R? Compute the yield of R at 80% conversion in a CSTR and in a PFR.
 
 From Reactions to Reactors, Chapter 6; the solution is in Appendix A4.
 Writes fig_A4_12.png (Figure A4.12) in this folder.

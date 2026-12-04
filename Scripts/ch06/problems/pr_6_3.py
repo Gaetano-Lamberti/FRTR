@@ -1,7 +1,7 @@
 """Problem 6.3.
 
 For the parallel reactions A + B → R, r1=k1CACB0.5, and A + B → S, r2=k2CA0.5CB1.5, choose the
-contacting pattern that maximizes the selectivity of R, and sketch the reactor.
+contacting pattern that maximizes the fractional yield of R, and sketch the reactor.
 
 From Reactions to Reactors, Chapter 6; the solution is in Appendix A4.
 Writes fig_A4_13.png (Figure A4.13) in this folder.

@@ -1,6 +1,6 @@
 """Problem 6.10.
 
-Show that for parallel reactions of equal order the overall selectivity is the same in a batch
+Show that for parallel reactions of equal order the overall fractional yield is the same in a batch
 reactor, a PFR and a CSTR, whatever the conversion.
 
 From Reactions to Reactors, Chapter 6; the solution is in Appendix A4.
